@@ -1,0 +1,21 @@
+.DS_Store
+node_modules/
+*.log
+
+# scratch and attachments
+.context/
+
+# raw agent streams and dumps
+work/**/raw/
+__pycache__/
+*.pyc
+
+# never commit secrets
+.env
+.env.*
+*.pem
+*.key
+secrets*
+keys.txt
+*.agekey
+*.sops.plain*

@@ -1,0 +1,12 @@
+# hos scheduled chats: each daemon fires only the rows whose host is its own hostname; cron is in your timezone (minute hour day month weekday)
+# A row: {id, host, cron, prompt, desk: true | topic: "<topic title>" (created on first run if missing) | neither = a new topic, model?, profile?, paused?}
+# Unattended rules: profiles/ritual/SOUL.md. Give every row profile: ritual (a row without profile runs as generic). The example below is paused; set host to `hostname` and remove paused to try it.
+- id: weekly-repo-digest
+  host: <your-hostname>
+  cron: "0 9 * * 1"
+  topic: "Rituals"
+  profile: ritual
+  paused: true
+  prompt: >-
+    For each repo in shared/LOCATIONS.md, list last week's merged PRs and open PRs older than 7 days (gh, read-only).
+    Write the digest to the work folder and end with at most 5 lines: what merged, what is stuck, what needs the user.

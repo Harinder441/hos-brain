@@ -1,0 +1,4 @@
+interface:
+  display_name: "TL;DR"
+  short_description: "Compress what is on screen into N plain lines (default 10)"
+  default_prompt: "Use $tldr to compress the previous answer or attached text into the requested number of plain-English lines: answer first, numbers kept, unverified claims marked, last line is the ask."

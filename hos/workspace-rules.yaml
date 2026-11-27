@@ -1,0 +1,7 @@
+# Per-repo rules. use: root | branch:<name> = the agent must not ask which workspace to use. base: <branch> = new worktrees branch from origin/<branch> instead of GitHub's default branch
+rules: []
+# Example (a LOCATIONS key; hos matches the project key or name, not the folder):
+# rules:
+#   - repo: api
+#     base: staging
+#     reason: PRs go to staging, though GitHub's default branch is main

@@ -1,0 +1,23 @@
+# hos global actions: each becomes an app button and an agent tool; a repo's own actions file wins on a name clash
+# The daemon exports HOS_BRAIN (this repo), HOS_WORKTREE, PORT and HOS_SERVER (the workspace's server tmux session) to every action
+version: 1  # lets the daemon refuse a file written for a newer schema
+setup:  # runs in the background whenever a workspace is created
+  run: bash "$HOS_BRAIN/scripts/workspace-setup.sh"
+  does: Copies .env* from the repo's root checkout into a new worktree, never overwriting
+  skip: []  # repo names where setup must not run
+actions:
+  - name: test  # repos with another runner override this in their own actions file
+    run: npm test
+    where: tmux  # output outlives the request and can be tailed
+    cwd: worktree
+    confirm: false
+  - name: open-pr
+    run: gh pr create --fill
+    where: host  # needs the host's gh login
+    cwd: worktree
+    confirm: true  # publishing reaches other people
+  - name: restart-server
+    run: tmux respawn-pane -k -t "$HOS_SERVER"
+    where: host  # drives the existing tmux session, which keeps its original command
+    cwd: worktree
+    confirm: false

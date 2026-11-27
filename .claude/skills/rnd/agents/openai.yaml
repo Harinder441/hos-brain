@@ -1,0 +1,4 @@
+interface:
+  display_name: "R&D"
+  short_description: "Contract-driven multi-agent research with synthesis"
+  default_prompt: "Use $rnd to fan this out: scoped work packets with output contracts, a dispatch manifest, deliverable validation, and a synthesis that flags contradictions."

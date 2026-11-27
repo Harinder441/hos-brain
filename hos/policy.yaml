@@ -1,0 +1,81 @@
+# hos policy, read by the hos daemon. Check it with: hos validate
+version: 1  # lets the daemon refuse a file written for a newer schema
+
+context:  # context lifecycle; resolved per agent, then per workspace, then these globals
+  mode: ladder  # ladder = the handoff line; single = the single_line instead
+  handoff: 300000  # where the composer's context ring is full; hos hands a chat off only when you ask
+  backstop: 967000  # native auto-compaction window, so a skipped handoff degrades instead of rotting
+  single_line: 300000  # the one handoff line used when mode is single
+  work_root: work  # brain-relative root of the topic work folders; each topic's folder reaches its chats as WORK_DIR
+  agents: {}  # per-agent overrides of mode and the three lines; beat workspace and global
+  workspaces: {}  # per-workspace overrides keyed by workspace name; beat global
+
+slots:  # how many chats may run at once; size these to your machine
+  claude_running: 4  # running Claude chats; idle ones don't count. An added harness has its own <id>_running
+  idle_suspend_minutes: 30  # stops idle chat processes to free memory; they resume on the next message
+
+spawn:  # guards applied to every spawn
+  max_depth: 2  # a chat you open is 0, a chat it starts 1, that chat's own 2
+  max_spawns_per_10_minutes: 6  # runaway brake per workspace
+  dedup_window_hours: 24  # the same intent within this window joins the existing chat
+  similarity_needs_approval: 0.85  # intent similarity at or above this needs the starting chat's confirmation
+
+budgets:  # token ceilings
+  cross_chat_context_share: 0.1  # max share of a chat's context filled from other chats
+
+provider_windows:  # admission follows the Claude subscription windows
+  five_hour_steps:  # 5-hour window usage steps; the highest step reached applies
+    - { at_pct: 70, effect: cheaper_models }  # new helpers on cheaper models
+    - { at_pct: 85, effect: top_priorities_only }  # admit P0-P1 only; P2 and below queue
+    - { at_pct: 95, effect: pause_batch }  # pause batch work
+  weekly_batch_off_pct: 80  # weekly usage above this turns batch work off until reset
+  peak_defer:  # hours when the 5-hour window drains faster
+    days: [mon, tue, wed, thu, fri]
+    start: "05:00"
+    end: "11:00"
+    timezone: America/Los_Angeles  # the provider's clock, not yours
+
+approvals:  # per class, what a chat's tool call does: auto | ask | ask_every_time | deny (lane_t is the key hos reads)
+  A0: { name: read, lane_t: auto }  # reads change nothing
+  A1: { name: spawn_read_only, lane_t: auto }  # read-only helpers, inside the spawn guards
+  A2: { name: spawn_writer, lane_t: auto }  # writers within the spawn guards
+  A3: { name: local_write, lane_t: auto }  # edits and commits inside the topic's folders and the brain
+  A4: { name: network_install, lane_t: ask }  # package installs, web fetches and new domains; they can run code a web page asked for
+  A5: { name: publish, lane_t: ask }  # push and PR to your own repos
+  A5w: { name: publish_work, lane_t: ask }  # push or PR to a repo other people share (owners in work_remotes)
+  A6: { name: outward_comms, lane_t: ask_every_time }  # messages or email to other people
+  A6b: { name: ping_own_phone, lane_t: auto }  # a notification to your own phone
+  A7: { name: prod_secrets_aws, lane_t: ask_every_time }  # production, secret stores and cloud changes
+  A8: { name: brain_config, lane_t: auto }  # shared, profiles, CLAUDE.md, AGENTS.md, settings, this file
+  plugin_edits: ask_every_time  # hos runs plug-in code with its own rights, so changing it, the plugins list or harnesses asks every time; follow = use the A8 row
+  unclassified: ask  # a tool call hos can't classify
+
+models:  # the composer's model menu; default and effort apply to new chats
+  default: claude-opus-5-5
+  effort: high
+  list:
+    - { id: claude-opus-5-5, label: Opus 5.5 }
+    - { id: claude-sonnet-5-5, label: Sonnet 5.5 }
+    - { id: claude-haiku-5-5, label: Haiku 5.5 }
+
+composer:
+  paste_as_file_chars: 1000  # a paste longer than this attaches as a .txt file
+
+# transport: tailscale  # left out = this computer only (loopback); tailscale = your tailnet only; cloudflare = Tunnel plus Access
+
+ports:  # stable per-worktree ports: a hash of the worktree name into this range
+  from: 4100  # above the usual 3000 and 4000 dev defaults
+  to: 4999  # stops below 5000, which the macOS AirPlay receiver holds
+
+mcp_servers: {}  # extra MCP servers every chat gets; a key_secret is read through scripts/secret.sh
+
+skills:  # skills hidden from new chats
+  hide: []
+
+events:
+  retention_days: 30  # thinking, helper progress and approval logs of topics archived this long ago are dropped; 0 keeps everything
+
+# repo_roots: [~/code]  # folders hos scans for your git repos; left out = ~/Repos
+# work_remotes: [github.com/your-company]  # pushes to these owners are publish_work (A5w); left out = every push is publish (A5)
+
+plugins: []  # plug-in files in hos/plugins/ that add data sources, notifiers or harnesses; editing this list asks every time (approvals.plugin_edits)

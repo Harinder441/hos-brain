@@ -1,0 +1,20 @@
+{
+  "$comment": "The brain is passive: one hook (commit brain edits on Stop; inside hos it exits, hos commits) and an allow list of look-up commands. Some of them (find, sed -n, git branch, git remote) can also change files or git config with the right flags; inside hos your approvals policy decides.",
+  "permissions": {
+    "allow": [
+      "Bash(ls:*)", "Bash(cat:*)", "Bash(rg:*)", "Bash(grep:*)", "Bash(find:*)", "Bash(sed -n:*)", "Bash(wc:*)", "Bash(jq:*)",
+      "Bash(git status:*)", "Bash(git log:*)", "Bash(git diff:*)", "Bash(git branch:*)", "Bash(git worktree list:*)", "Bash(git remote:*)",
+      "Bash(gh repo view:*)", "Bash(gh pr view:*)", "Bash(gh pr list:*)", "Bash(gh search:*)"
+    ],
+    "deny": []
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/auto-commit.sh\" stop", "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}

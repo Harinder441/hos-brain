@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ship"
+  short_description: "Feature branch → commit → push, optionally a PR to the default branch; refuses secrets"
+  default_prompt: "Use $ship to ship the current changes: select this session's changes (or the whole tree with 'all'), refuse to commit secrets or .env files, commit on a feature branch named from the diff with the repo's git identity, and push. In 'pr' mode also open a pull request against the repo's default branch with a short body. Never force-push, never push to the default branch, never merge."

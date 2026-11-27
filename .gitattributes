@@ -1,0 +1,3 @@
+history/** merge=union
+shared/MEMORY.md merge=union
+work/_meta/*.tsv merge=union

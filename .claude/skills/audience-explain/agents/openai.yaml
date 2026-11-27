@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audience Explain"
+  short_description: "Audience-calibrated handover docs and summaries with exact constraints"
+  default_prompt: "Use $audience-explain to write this for the named audience and time budget: right altitude, literal format constraints, neutral tone, executive layer plus deep artifact."
