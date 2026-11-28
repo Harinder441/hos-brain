@@ -1,10 +1,18 @@
 # hos-brain
 
-A starter **brain** for hos: the folder every hos agent chat works from. It holds the rules your
-agents follow, their profiles and skills, what they have learned, and one folder per piece of work. hos commits every
-change, so the brain is a git repo that remembers.
+The starter brain for [hos](https://github.com/Harinder441/hos). You don't clone this by hand: hos's installer copies
+it into a new private repo you own.
 
-## Start
+A brain is the folder every hos chat works from: the rules your agents follow, their profiles and skills, the
+decisions they keep, and one folder per piece of work. hos commits every change, so your agents' memory is plain
+files with a git history.
+
+![Starting a chat in hos: the profiles come from your brain](https://raw.githubusercontent.com/Harinder441/hos/main/docs/site/src/assets/shots/s4-profiles.png)
+
+Questions and bugs: [hos Issues](https://github.com/Harinder441/hos/issues). Starter versions are
+[tagged](https://github.com/Harinder441/hos-brain/tags) and merge into your brain with `hos brain update`.
+
+## Adopt it by hand
 
 1. Make it your own repo (`hos` below is `node <your hos checkout>/dist/daemon/main.js` until it is on your `PATH`):
 
@@ -57,7 +65,7 @@ the other skills that call hos's own tools: `handoff`, `fresh-chat`, `restart`, 
 `history`, `hos-schedule`, `diagram`, `canvas`, `quick-search`. `hos init` adds them to the `skills:` lists of
 `lead`, `engineer`, `product` and `ritual`; it never removes a name you put there.
 
-**Updates.** `hos brain update` merges new starter releases. The starter never changes `shared/USER.md`,
+**Updates.** `hos brain update` merges new starter versions. The starter never changes `shared/USER.md`,
 `shared/MEMORY.md` or any profile's `RULES.md` and `MEMORY.md` after the first release, so those stay yours.
 
 ## How it grows
